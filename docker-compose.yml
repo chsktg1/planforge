@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: planforge
+      POSTGRES_PASSWORD: planforge
+      POSTGRES_DB: planforge
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U planforge"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://planforge:planforge@db:5432/planforge
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
